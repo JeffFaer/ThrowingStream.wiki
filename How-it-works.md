@@ -2,6 +2,7 @@ Java has two types of exceptions: checked and unchecked. If you want to throw a 
 
 This fact is exploited by catching checked exceptions, wrapping them in unchecked exceptions, and rethrowing those unchecked exceptions. This is taken a step further by catching those unchecked exceptions and rethrowing the original checked exception.
 
+Here's a simplified example:
 ````
 class StreamBridge<T, X extends Throwable> implements ThrowingStream<T, X> {
     private static class BridgeException extends RuntimeException {
@@ -25,8 +26,6 @@ class StreamBridge<T, X extends Throwable> implements ThrowingStream<T, X> {
             if(x.isInstance(t)) {
                 throw new BridgeException(t);
             } else {
-                // we'll actually have to cast to Error / RuntimeException here
-                // but let's just simplify this for succinctness
                 throw t; 
             }
         }
@@ -45,13 +44,8 @@ class StreamBridge<T, X extends Throwable> implements ThrowingStream<T, X> {
     private <R> R filterBridgeException(Supplier<R> method) throws X {
         try {
             return method.get();
-        } catch(Throwable t) {
-            if(t instanceof BridgeException) {
-                throw x.cast(t.getCause());
-            } else {
-                // once again, we would need to cast to Error / RuntimeException
-                throw t; 
-            }
+        } catch(BridgeException e) {
+            throw x.cast(t.getCause());
         }
     }
 
