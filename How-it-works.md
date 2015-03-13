@@ -22,35 +22,37 @@ class StreamBridge<T, X extends Throwable> implements ThrowingStream<T, X> {
     private <R> R launder(ThrowingSupplier<R, X> method) {
         try {
             return method.get();
-        } catch(Throwable t) {
-            if(x.isInstance(t)) {
+        } catch (Throwable t) {
+            if (x.isInstance(t)) {
                 throw new BridgeException(t);
             } else {
-                throw t; 
+                throw t;
             }
         }
     }
 
     @Override
     public ThrowingStream<T, X> filter(ThrowingPredicate<T, X> predicate) {
-        return new StreamBridge<>(delegate.filter(t -> launder(() -> predicate.test(t)), x);
+        return new StreamBridge<>(
+                delegate.filter(t -> launder(() -> predicate.test(t))), x);
     }
 
     @Override
     public <R> ThrowingStream<R, X> map(ThrowingFunction<T, R, X> mapper) {
-        return new StreamBridge<>(delegate.filter(t -> launder(() -> mapper.apply(t)), x);
+        return new StreamBridge<>(
+                delegate.map(t -> launder(() -> mapper.apply(t))), x);
     }
 
     private <R> R filterBridgeException(Supplier<R> method) throws X {
         try {
             return method.get();
-        } catch(BridgeException e) {
-            throw x.cast(t.getCause());
+        } catch (BridgeException e) {
+            throw x.cast(e.getCause());
         }
     }
 
     @Override
-    public <A, R> R collect(ThrowingCollector<T, A, R, X> collector) throws X {
+    public <A, R> R collect(Collector<T, A, R> collector) throws X {
         return filterBridgeException(() -> delegate.collect(collector));
     }
 }
