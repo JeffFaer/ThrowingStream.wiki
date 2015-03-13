@@ -18,7 +18,7 @@ class StreamBridge<T, X extends Throwable> implements ThrowingStream<T, X> {
         this.x = x;
     }
 
-    private <R> R launder(ThrowingSupplier<R, ? extends X> method) {
+    private <R> R launder(ThrowingSupplier<R, X> method) {
         try {
             return method.get();
         } catch(Throwable t) {
@@ -33,12 +33,12 @@ class StreamBridge<T, X extends Throwable> implements ThrowingStream<T, X> {
     }
 
     @Override
-    public ThrowingStream<T, X> filter(ThrowingPredicate<? super T, ? extends X> predicate) {
+    public ThrowingStream<T, X> filter(ThrowingPredicate<T, X> predicate) {
         return new StreamBridge<>(delegate.filter(t -> launder(() -> predicate.test(t)), x);
     }
 
     @Override
-    public <R> ThrowingStream<R, X> map(ThrowingFunction<? super T, ? extends R, ? extends X> mapper) {
+    public <R> ThrowingStream<R, X> map(ThrowingFunction<T, R, X> mapper) {
         return new StreamBridge<>(delegate.filter(t -> launder(() -> mapper.apply(t)), x);
     }
 
@@ -56,7 +56,7 @@ class StreamBridge<T, X extends Throwable> implements ThrowingStream<T, X> {
     }
 
     @Override
-    public <A, R> R collect(ThrowingCollector<? super T, A, R, ? extends X> collector) throws X {
+    public <A, R> R collect(ThrowingCollector<T, A, R, X> collector) throws X {
         return filterBridgeException(() -> delegate.collect(collector));
     }
 }
