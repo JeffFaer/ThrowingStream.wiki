@@ -19,7 +19,7 @@ class StreamBridge<T, X extends Throwable> implements ThrowingStream<T, X> {
         this.x = x;
     }
 
-    private <R> R launder(ThrowingSupplier<R, X> method) {
+    private <R> R maskException(ThrowingSupplier<R, X> method) {
         try {
             return method.get();
         } catch (Throwable t) {
@@ -34,16 +34,16 @@ class StreamBridge<T, X extends Throwable> implements ThrowingStream<T, X> {
     @Override
     public ThrowingStream<T, X> filter(ThrowingPredicate<T, X> predicate) {
         return new StreamBridge<>(
-                delegate.filter(t -> launder(() -> predicate.test(t))), x);
+                delegate.filter(t -> maskException(() -> predicate.test(t))), x);
     }
 
     @Override
     public <R> ThrowingStream<R, X> map(ThrowingFunction<T, R, X> mapper) {
         return new StreamBridge<>(
-                delegate.map(t -> launder(() -> mapper.apply(t))), x);
+                delegate.map(t -> maskException(() -> mapper.apply(t))), x);
     }
 
-    private <R> R filterBridgeException(Supplier<R> method) throws X {
+    private <R> R unmaskBridgeException(Supplier<R> method) throws X {
         try {
             return method.get();
         } catch (BridgeException e) {
@@ -53,9 +53,9 @@ class StreamBridge<T, X extends Throwable> implements ThrowingStream<T, X> {
 
     @Override
     public <A, R> R collect(Collector<T, A, R> collector) throws X {
-        return filterBridgeException(() -> delegate.collect(collector));
+        return unmaskBridgeException(() -> delegate.collect(collector));
     }
 }
 ````
 
-The two important methods here are `launder` and `filterBridgeException`. `launder` catches a checked exception and cleans it up by wrapping it in a `BridgeException`. `filterBridgeException` does the opposite: it catches `BridgeExceptions` and rethrows the original, generic exception.
+The two important methods here are `maskException` and `unmaskBridgeException`. `launder` catches a checked exception and cleans it up by wrapping it in a `BridgeException`. `unmaskBridgeException` does the opposite: it catches `BridgeExceptions` and rethrows the original, generic exception.
