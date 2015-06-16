@@ -1,6 +1,6 @@
 Java has two types of exceptions: checked and unchecked. If you want to throw a checked exception, you have to say so in your method signature. You're allowed to throw an unchecked exception whenever you want.
 
-This fact is exploited by catching checked exceptions, wrapping them in unchecked exceptions, and rethrowing those unchecked exceptions. This is taken a step further by catching those unchecked exceptions and rethrowing the original checked exception.
+This library works by exploiting this system. It catches checked exceptions and rethrows them as unchecked exceptions so that the method signature is compatible with that of `java.util.stream.Stream`. Then, in a [terminal operation](https://docs.oracle.com/javase/8/docs/api/java/util/stream/package-summary.html#StreamOps), it catches the unchecked exception and rethrows it as the checked exception.
 
 Here's a simplified example:
 ````
