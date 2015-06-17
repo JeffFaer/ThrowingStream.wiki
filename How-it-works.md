@@ -58,4 +58,4 @@ class StreamAdapter<T, X extends Throwable> implements ThrowingStream<T, X> {
 }
 ````
 
-The two important methods here are `maskException` and `unmaskException`. `launder` catches a checked exception and cleans it up by wrapping it in a `AdapterException`. `unmaskException` does the opposite: it catches `AdapterExceptions` and rethrows the original, generic exception.
+The two important methods here are `maskException` and `unmaskException`. `maskException` catches a checked exception and masks it up by wrapping it in a `AdapterException`. `unmaskException` does the opposite: it catches `AdapterExceptions` and rethrows the original, generic exception.
